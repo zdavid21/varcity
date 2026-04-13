@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "betterf3",
+	"version": "${version}",
+	"name": "BetterF3",
+	"description": "Replaces Minecraft's original debug HUD with a highly customizable, more human-readable HUD.",
+	"authors": [
+		"cominixo",
+		"TreyRuffy"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/betterf3",
+		"sources": "https://github.com/TreyRuffy/BetterF3.git",
+		"issues": "https://github.com/TreyRuffy/BetterF3/issues/"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"varcity.dev.Varcity"
+		]
+	},
+	"mixins": [
+		"varcity.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.13",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

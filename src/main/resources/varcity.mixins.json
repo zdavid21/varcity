@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "varcity.dev.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"MixinClientConnection"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"client": [
+		"EntityMixin",
+		"MixinClientPlayerEntity",
+		"MixinGameRenderer",
+		"MixinInGameHud",
+		"MixinKeyboard",
+		"MixinMinecraftClient",
+		"MouseHandlerAccessor",
+		"ClientPlayerInteractionManagerAccessor",
+		"MinecraftClientAccessor",
+		"LivingEntityMixin"
+	]
+}

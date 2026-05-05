@@ -39,7 +39,6 @@ public class EventBus {
                     if (event.isCancelled()) return;
                 }
             } catch (Exception e) {
-                e.printStackTrace();
             }
         }
     }

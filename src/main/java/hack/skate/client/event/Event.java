@@ -1,10 +1,13 @@
 package hack.skate.client.event;
 
-import lombok.Setter;
-import lombok.Getter;
-
-@Setter
-@Getter
 public class Event {
     private boolean cancelled = false;
+
+    public boolean isCancelled() {
+        return cancelled;
+    }
+
+    public void setCancelled(boolean cancelled) {
+        this.cancelled = cancelled;
+    }
 }

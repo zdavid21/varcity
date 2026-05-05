@@ -31,17 +31,26 @@ public class FloatSliderComponent extends Component implements MinecraftAccess {
             setting.setValue(value);
         }
         
-        Color bgColor = isHovered(mouseX, mouseY) 
-                ? ColorConfig.BACKGROUND_HOVER 
+        Color bgColor = isHovered(mouseX, mouseY)
+                ? ColorConfig.BACKGROUND_HOVER
                 : ColorConfig.BACKGROUND_DARK;
         RenderUtil.drawRect(context.getMatrices(), x, y, x + width, y + height, bgColor);
-        
-        float sliderWidth = ((setting.getValue() - setting.getMinValue()) / (setting.getMaxValue() - setting.getMinValue())) * width;
-        RenderUtil.drawRect(context.getMatrices(), x, y, x + sliderWidth, y + height, ColorConfig.PRIMARY_ACCENT_SEMI_TRANSPARENT);
-        
+        RenderUtil.drawRect(context.getMatrices(), x, y + height - 1, x + width, y + height, ColorConfig.PANEL_BORDER);
+
+        float pad = 5;
+        float trackTop = y + height - 5;
+        float trackBottom = y + height - 2;
+        float innerW = width - pad * 2;
+        float span = setting.getMaxValue() - setting.getMinValue();
+        float t = span <= 1e-6f ? 0 : (setting.getValue() - setting.getMinValue()) / span;
+        float fillW = t * innerW;
+
+        RenderUtil.drawRect(context.getMatrices(), x + pad, trackTop, x + width - pad, trackBottom, ColorConfig.SLIDER_TRACK);
+        RenderUtil.drawRect(context.getMatrices(), x + pad, trackTop, x + pad + fillW, trackBottom, ColorConfig.PRIMARY_ACCENT_SEMI_TRANSPARENT);
+
         BigDecimal bd = BigDecimal.valueOf(setting.getValue()).setScale(2, RoundingMode.HALF_UP);
         String displayValue = setting.getName() + ": " + bd.floatValue() + setting.getSuffix();
-        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), displayValue, x + 5, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), displayValue, x + 6, y + 2, 8, ColorConfig.TEXT_WHITE.getRGB());
     }
     
     @Override

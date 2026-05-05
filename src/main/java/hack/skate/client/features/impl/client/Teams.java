@@ -3,16 +3,19 @@ package hack.skate.client.features.impl.client;
 import hack.skate.client.features.Feature;
 import hack.skate.client.features.settings.impl.BoolSetting;
 import hack.skate.client.features.Category;
-import hack.skate.client.features.FeatureInfo;
+import hack.skate.client.utils.EncryptedString;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.scoreboard.Team;
 
-@FeatureInfo(name = "Teams", description = "Adds team checks for other features.", category = Category.CLIENT)
 public class Teams extends Feature {
-    public BoolSetting colorCheck = new BoolSetting("Color Check", true);
-    public BoolSetting nameCheck = new BoolSetting("Name Check", false);
-    public BoolSetting scoreboardCheck = new BoolSetting("Scoreboard Check", true);
+    public BoolSetting colorCheck     = new BoolSetting(EncryptedString.of("Color Check").toString(),      true);
+    public BoolSetting nameCheck      = new BoolSetting(EncryptedString.of("Name Check").toString(),       false);
+    public BoolSetting scoreboardCheck = new BoolSetting(EncryptedString.of("Scoreboard Check").toString(), true);
+
+    public Teams() {
+        super(EncryptedString.of("Teams").toString(), EncryptedString.of("Adds team checks for other features.").toString(), -1, Category.CLIENT);
+    }
 
     public boolean isOnSameTeam(Entity entity) {
         if (!(entity instanceof PlayerEntity) || !this.isEnabled()) {

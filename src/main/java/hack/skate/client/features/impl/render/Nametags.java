@@ -10,8 +10,8 @@ import hack.skate.client.event.impl.EventRender3D;
 import hack.skate.client.features.Feature;
 import hack.skate.client.features.settings.impl.BoolSetting;
 import hack.skate.client.features.settings.impl.IntSetting;
+import hack.skate.client.utils.EncryptedString;
 import hack.skate.client.utils.RenderUtil;
-import hack.skate.client.features.FeatureInfo;
 import hack.skate.client.features.Category;
 import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.option.Perspective;
@@ -26,16 +26,19 @@ import java.awt.Color;
 import java.util.HashMap;
 import java.util.Map;
 
-@FeatureInfo(name = "Nametags", description = "Shows nametags", category = Category.RENDER)
 public class Nametags extends Feature {
-    private final BoolSetting healthBar = new BoolSetting("Health Bar", true);
-    private final IntSetting range = new IntSetting("Range", 64, 0, 256);
-    private final IntSetting scale = new IntSetting("Scale", 100, 50, 200);
-    private final BoolSetting dynamicScaling = new BoolSetting("Dynamic Scaling", true);
+    private final BoolSetting healthBar     = new BoolSetting(EncryptedString.of("Health Bar").toString(),      true);
+    private final IntSetting  range         = new IntSetting(EncryptedString.of("Range").toString(),            64, 0, 256);
+    private final IntSetting  scale         = new IntSetting(EncryptedString.of("Scale").toString(),            100, 50, 200);
+    private final BoolSetting dynamicScaling = new BoolSetting(EncryptedString.of("Dynamic Scaling").toString(), true);
 
     private final Map<Entity, Pair<Rectangle, Boolean>> entityPositions = new HashMap<>();
     private final Color backgroundColor = ColorConfig.BACKGROUND_DARK;
     private final Color healthBarColor = ColorConfig.PRIMARY_ACCENT;
+
+    public Nametags() {
+        super("Nametags", "Shows nametags", -1, Category.RENDER);
+    }
 
     @Subscribe
     public void onRender3D(EventRender3D event) {

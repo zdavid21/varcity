@@ -32,6 +32,9 @@ bin/
 
 run/
 
+# License signing key — never commit
+license_server/private.pem
+
 # java
 
 hs_err_*.log

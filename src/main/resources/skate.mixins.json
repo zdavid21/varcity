@@ -9,7 +9,8 @@
 		"defaultRequire": 1
 	},
 	"client": [
-		"ClientPlayerInteractionManagerAccessor",
+		"MixinClientPlayerInteractionManager",
+		"InteractionAccessor",
 		"MinecraftClientAccessor",
 		"MixinClientPlayerEntity",
 		"MixinGameRenderer",

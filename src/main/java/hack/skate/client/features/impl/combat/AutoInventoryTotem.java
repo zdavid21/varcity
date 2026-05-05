@@ -4,18 +4,19 @@ import hack.skate.client.event.Subscribe;
 import hack.skate.client.event.impl.EventTick;
 import hack.skate.client.features.Category;
 import hack.skate.client.features.Feature;
-import hack.skate.client.features.FeatureInfo;
 import hack.skate.client.features.settings.impl.IntSetting;
-import hack.skate.client.features.settings.impl.ModeSetting;
+import hack.skate.client.utils.EncryptedString;
 import hack.skate.client.utils.InventoryUtils;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.item.Items;
 import net.minecraft.screen.slot.SlotActionType;
 
-@FeatureInfo(name = "AutoInventoryTotem", description = "Auto-opens inventory and equips totems.", category = Category.COMBAT)
 public final class AutoInventoryTotem extends Feature {
-    public ModeSetting mode = new ModeSetting("Mode", "Blatant", "Blatant", "Random");
-    public IntSetting delay = new IntSetting("Delay", 0, 0, 20, "t");
+    public IntSetting delay = new IntSetting(EncryptedString.of("Delay").toString(), 0, 0, 20, "t");
+
+    public AutoInventoryTotem() {
+        super(EncryptedString.of("AutoInventoryTotem").toString(), EncryptedString.of("Auto-opens inventory and equips totems.").toString(), -1, Category.COMBAT);
+    }
 
     private int actionClock = -1;
     private boolean openedByModule;
@@ -67,7 +68,7 @@ public final class AutoInventoryTotem extends Feature {
             return false;
         }
 
-        int slot = getSourceTotemSlot();
+        int slot = InventoryUtils.findTotemSlot();
         if (slot == -1) {
             return false;
         }
@@ -80,10 +81,6 @@ public final class AutoInventoryTotem extends Feature {
                 mc.player
         );
         return true;
-    }
-
-    private int getSourceTotemSlot() {
-        return mode.is("Random") ? InventoryUtils.findRandomTotemSlot() : InventoryUtils.findTotemSlot();
     }
 
     private boolean shouldOpenScreen() {

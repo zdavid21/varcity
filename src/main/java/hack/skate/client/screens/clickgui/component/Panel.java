@@ -16,6 +16,8 @@ import hack.skate.client.screens.clickgui.component.impl.ModuleButton;
 import hack.skate.client.utils.RenderUtil;
 
 public class Panel extends Component implements MinecraftAccess {
+    private static final float MODULE_ROW_HEIGHT = 18.0F;
+
     private final Category category;
     private final List<ModuleButton> moduleButtons = new ArrayList<>();
     private boolean dragging;
@@ -27,11 +29,12 @@ public class Panel extends Component implements MinecraftAccess {
         this.category = category;
 
         float moduleY = y + height;
+        int row = 0;
         for (Feature feature : features) {
             if (feature.getCategory() == category) {
-                ModuleButton moduleButton = new ModuleButton(feature, x, moduleY, width, 18, this::updatePositions);
+                ModuleButton moduleButton = new ModuleButton(feature, x, moduleY, width, MODULE_ROW_HEIGHT, row++, this::updatePositions);
                 moduleButtons.add(moduleButton);
-                moduleY += 18;
+                moduleY += MODULE_ROW_HEIGHT;
             }
         }
     }
@@ -52,24 +55,35 @@ public class Panel extends Component implements MinecraftAccess {
         if (dragging) {
             x = mouseX - dragX;
             y = mouseY - dragY;
+            x = Math.max(2, Math.min(x, mc.getWindow().getScaledWidth() - width - 2));
+            y = Math.max(2, Math.min(y, mc.getWindow().getScaledHeight() - height - 2));
         }
 
         updatePositions();
 
-        RenderUtil.drawRect(context.getMatrices(), x, y, x + width, y + height, ColorConfig.PRIMARY_ACCENT_TRANSPARENT);
-        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), category.name, x + 5, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
+        float totalHeight = expanded ? getExpandedHeight() : height;
+
+        if (expanded && totalHeight > height) {
+            RenderUtil.drawRect(context.getMatrices(), x, y + height, x + width, y + totalHeight, ColorConfig.PANEL_CONTENT);
+        }
+
+        RenderUtil.drawGradientRectVertical(context.getMatrices(), x, y, x + width, y + height, ColorConfig.PANEL_HEADER_TOP, ColorConfig.PANEL_HEADER_BOTTOM);
+        RenderUtil.drawRect(context.getMatrices(), x, y, x + 3, y + height, ColorConfig.PRIMARY_ACCENT_SEMI_TRANSPARENT);
+        RenderUtil.drawRect(context.getMatrices(), x, y + height - 1, x + width, y + height, ColorConfig.PRIMARY_ACCENT_DIM);
+
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), category.name, x + 8, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
 
         String indicator = expanded ? "-" : "+";
-        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), indicator, x + width - 10, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), indicator, x + width - 12, y + height / 2 - 5, 9, ColorConfig.TEXT_MUTED.getRGB());
 
         if (expanded) {
             for (ModuleButton button : moduleButtons) {
                 button.render(context, mouseX, mouseY, delta);
             }
         }
-        
-        float totalHeight = expanded ? getExpandedHeight() : height;
-        RenderUtil.drawOutlineRect(context.getMatrices(), x, y, x + width, y + totalHeight, ColorConfig.PRIMARY_ACCENT_SEMI_TRANSPARENT);
+
+        RenderUtil.drawOutlineRect(context.getMatrices(), x, y, x + width, y + totalHeight, ColorConfig.PANEL_BORDER);
+        RenderUtil.drawOutlineRect(context.getMatrices(), x + 0.5f, y + 0.5f, x + width - 0.5f, y + totalHeight - 0.5f, ColorConfig.PANEL_BORDER_GLOW);
     }
 
     @Override

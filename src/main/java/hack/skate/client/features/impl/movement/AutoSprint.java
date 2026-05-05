@@ -4,10 +4,13 @@ import hack.skate.client.event.Subscribe;
 import hack.skate.client.event.impl.EventMove;
 import hack.skate.client.features.Feature;
 import hack.skate.client.features.Category;
-import hack.skate.client.features.FeatureInfo;
+import hack.skate.client.utils.EncryptedString;
 
-@FeatureInfo(name = "Sprint", description = "Sprints for u", category = Category.MOVEMENT)
 public class AutoSprint extends Feature {
+    public AutoSprint() {
+        super(EncryptedString.of("Sprint").toString(), EncryptedString.of("Sprints for u").toString(), -1, Category.MOVEMENT);
+    }
+
     @Override
     public void onDisable() {
         if (mc.player != null) {

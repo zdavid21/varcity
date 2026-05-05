@@ -1,7 +1,6 @@
 package hack.skate.client.features.impl.render;
 
 import hack.skate.client.features.Category;
-import hack.skate.client.features.FeatureInfo;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -14,15 +13,19 @@ import hack.skate.client.event.impl.EventRender2D;
 import hack.skate.client.features.Feature;
 import hack.skate.client.features.settings.impl.BoolSetting;
 import hack.skate.client.features.settings.impl.IntSetting;
+import hack.skate.client.utils.EncryptedString;
 import hack.skate.client.utils.RenderUtil;
 
-@FeatureInfo(name = "HUD", description = "Stuffs on ur screen", category = Category.RENDER)
 public class HUD extends Feature {
-    private final BoolSetting watermark = new BoolSetting("Watermark", true);
-    private final IntSetting watermarkX = new IntSetting("Watermark X", 5, 0, 500, o -> watermark.getValue());
-    private final IntSetting watermarkY = new IntSetting("Watermark Y", 5, 0, 500, o -> watermark.getValue());
-    private final BoolSetting arrayList = new BoolSetting("ArrayList", true);
-    private final IntSetting arrayListOffset = new IntSetting("List Offset", 5, 0, 500, o -> arrayList.getValue());
+    private final BoolSetting watermark      = new BoolSetting(EncryptedString.of("Watermark").toString(),       true);
+    private final IntSetting  watermarkX     = new IntSetting(EncryptedString.of("Watermark X").toString(),      5, 0, 500, o -> watermark.getValue());
+    private final IntSetting  watermarkY     = new IntSetting(EncryptedString.of("Watermark Y").toString(),      5, 0, 500, o -> watermark.getValue());
+    private final BoolSetting arrayList      = new BoolSetting(EncryptedString.of("ArrayList").toString(),       true);
+    private final IntSetting  arrayListOffset = new IntSetting(EncryptedString.of("List Offset").toString(),     5, 0, 500, o -> arrayList.getValue());
+
+    public HUD() {
+        super(EncryptedString.of("HUD").toString(), EncryptedString.of("Stuffs on ur screen").toString(), -1, Category.RENDER);
+    }
 
     @Subscribe
     public void onRender2D(EventRender2D event) {

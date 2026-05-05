@@ -23,14 +23,16 @@ import hack.skate.client.utils.RenderUtil;
 
 public class ModuleButton extends Component implements MinecraftAccess {
     private final Feature feature;
+    private final int rowIndex;
     private final Map<Setting, Component> settingComponentMap = new HashMap<>();
     @Getter
     private boolean expanded;
     private final Runnable onStateChange;
 
-    public ModuleButton(Feature feature, float x, float y, float width, float height, Runnable onStateChange) {
+    public ModuleButton(Feature feature, float x, float y, float width, float height, int rowIndex, Runnable onStateChange) {
         super(x, y, width, height);
         this.feature = feature;
+        this.rowIndex = rowIndex;
         this.onStateChange = onStateChange;
 
         initSettingComponents(x, y + height);
@@ -81,14 +83,21 @@ public class ModuleButton extends Component implements MinecraftAccess {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        Color buttonColor = isHovered(mouseX, mouseY) ? ColorConfig.BACKGROUND_HOVER : ColorConfig.BACKGROUND_DARK;
+        Color base = (rowIndex & 1) == 0 ? ColorConfig.BACKGROUND_DARK : ColorConfig.BACKGROUND_ROW_ALT;
+        Color buttonColor = isHovered(mouseX, mouseY) ? ColorConfig.BACKGROUND_HOVER : base;
 
         RenderUtil.drawRect(context.getMatrices(), x, y, x + width, y + height, buttonColor);
-        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), feature.getName(), x + 5, y + height / 2 - 5, 9, feature.isEnabled() ? ColorConfig.PRIMARY_ACCENT.getRGB() : ColorConfig.TEXT_WHITE.getRGB());
+        if (feature.isEnabled()) {
+            RenderUtil.drawRect(context.getMatrices(), x, y, x + 2, y + height, ColorConfig.PRIMARY_ACCENT);
+        }
+        RenderUtil.drawRect(context.getMatrices(), x, y + height - 1, x + width, y + height, ColorConfig.PANEL_BORDER);
+
+        int nameColor = feature.isEnabled() ? ColorConfig.PRIMARY_ACCENT.getRGB() : ColorConfig.TEXT_WHITE.getRGB();
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), feature.getName(), x + 8, y + height / 2 - 5, 9, nameColor);
 
         if (feature.hasSettings()) {
             String indicator = expanded ? "-" : "+";
-            Skate.fonts.getArial().renderWithShadow(context.getMatrices(), indicator, x + width - 10, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
+            Skate.fonts.getArial().renderWithShadow(context.getMatrices(), indicator, x + width - 12, y + height / 2 - 5, 9, ColorConfig.TEXT_MUTED.getRGB());
         }
 
         if (expanded) {

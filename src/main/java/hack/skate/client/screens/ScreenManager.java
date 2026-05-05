@@ -5,19 +5,23 @@ import hack.skate.client.utils.MinecraftAccess;
 
 public class ScreenManager implements MinecraftAccess {
     private ClickGuiScreen clickGuiScreen;
-    
+
     public void initialize() {
-        clickGuiScreen = new ClickGuiScreen();
+        // Delay GUI construction until first open; window is not ready during early init.
+        clickGuiScreen = null;
     }
-    
+
     public void displayClickGUI() {
+        if (clickGuiScreen == null) {
+            clickGuiScreen = new ClickGuiScreen();
+        }
         mc.setScreen(clickGuiScreen);
     }
-    
+
     public boolean isClickGUIOpen() {
-        return mc.currentScreen == clickGuiScreen;
+        return clickGuiScreen != null && mc.currentScreen == clickGuiScreen;
     }
-    
+
     public void closeAllScreens() {
         mc.setScreen(null);
     }

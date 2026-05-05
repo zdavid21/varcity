@@ -87,4 +87,25 @@ public class RenderUtil implements MinecraftAccess {
         RenderSystem.enableCull();
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
     }
+
+    public static void drawGradientRectVertical(MatrixStack matrices, float x, float y, float x1, float y1, Color top, Color bottom) {
+        float rt = top.getRed() / 255f, gt = top.getGreen() / 255f, bt = top.getBlue() / 255f, at = top.getAlpha() / 255f;
+        float rb = bottom.getRed() / 255f, gb = bottom.getGreen() / 255f, bb = bottom.getBlue() / 255f, ab = bottom.getAlpha() / 255f;
+
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        bufferBuilder.vertex(matrices.peek().getPositionMatrix(), x, y, 0f).color(rt, gt, bt, at);
+        bufferBuilder.vertex(matrices.peek().getPositionMatrix(), x1, y, 0f).color(rt, gt, bt, at);
+        bufferBuilder.vertex(matrices.peek().getPositionMatrix(), x1, y1, 0f).color(rb, gb, bb, ab);
+        bufferBuilder.vertex(matrices.peek().getPositionMatrix(), x, y1, 0f).color(rb, gb, bb, ab);
+
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+    }
 } 

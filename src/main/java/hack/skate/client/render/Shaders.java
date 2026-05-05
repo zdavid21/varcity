@@ -47,7 +47,6 @@ public class Shaders implements SimpleSynchronousResourceReloadListener, Minecra
             
             initialized = true;
         } catch (Exception e) {
-            System.err.println("Failed to load shaders: " + e.getMessage());
         }
     }
     

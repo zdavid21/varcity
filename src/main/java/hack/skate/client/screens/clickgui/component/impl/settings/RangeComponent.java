@@ -38,18 +38,25 @@ public class RangeComponent extends Component {
             setting.setMaxValue(value);
         }
         
-                Color bgColor = isHovered(mouseX, mouseY) ? ColorConfig.BACKGROUND_HOVER : ColorConfig.BACKGROUND_DARK;
+        Color bgColor = isHovered(mouseX, mouseY) ? ColorConfig.BACKGROUND_HOVER : ColorConfig.BACKGROUND_DARK;
         RenderUtil.drawRect(context.getMatrices(), x, y, x + width, y + height, bgColor);
-        
-        float minPos = x + (setting.getMinPercentage() * width);
-        float maxPos = x + (setting.getMaxPercentage() * width);
-        
-        RenderUtil.drawRect(context.getMatrices(), minPos, y, maxPos, y + height, ColorConfig.PRIMARY_ACCENT_SEMI_TRANSPARENT);
-        
+        RenderUtil.drawRect(context.getMatrices(), x, y + height - 1, x + width, y + height, ColorConfig.PANEL_BORDER);
+
+        float pad = 5;
+        float trackTop = y + height - 5;
+        float trackBottom = y + height - 2;
+        float innerLeft = x + pad;
+        float innerRight = x + width - pad;
+        float minPos = innerLeft + (setting.getMinPercentage() * (innerRight - innerLeft));
+        float maxPos = innerLeft + (setting.getMaxPercentage() * (innerRight - innerLeft));
+
+        RenderUtil.drawRect(context.getMatrices(), innerLeft, trackTop, innerRight, trackBottom, ColorConfig.SLIDER_TRACK);
+        RenderUtil.drawRect(context.getMatrices(), minPos, trackTop, maxPos, trackBottom, ColorConfig.PRIMARY_ACCENT_SEMI_TRANSPARENT);
+
         BigDecimal bdMin = BigDecimal.valueOf(setting.getMinValue()).setScale(2, RoundingMode.HALF_UP);
         BigDecimal bdMax = BigDecimal.valueOf(setting.getMaxValue()).setScale(2, RoundingMode.HALF_UP);
         String displayValue = setting.getName() + ": " + bdMin.floatValue() + " - " + bdMax.floatValue() + setting.getSuffix();
-        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), displayValue, x + 5, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), displayValue, x + 6, y + 2, 8, ColorConfig.TEXT_WHITE.getRGB());
     }
     
     @Override

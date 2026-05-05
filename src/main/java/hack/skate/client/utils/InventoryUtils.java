@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 
-import hack.skate.client.mixin.ClientPlayerInteractionManagerAccessor;
+import hack.skate.client.mixin.InteractionAccessor;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.player.PlayerInventory;
@@ -19,7 +19,7 @@ import net.minecraft.item.SwordItem;
 public final class InventoryUtils implements MinecraftAccess {
     public static void setInvSlot(int slot) {
         mc.player.getInventory().selectedSlot = slot;
-        ((ClientPlayerInteractionManagerAccessor)mc.interactionManager).syncSlot();
+        ((InteractionAccessor)mc.interactionManager).syncSlot();
     }
 
     public static boolean selectItemFromHotbar(Predicate<Item> item) {

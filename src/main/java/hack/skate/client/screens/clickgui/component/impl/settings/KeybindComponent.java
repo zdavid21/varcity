@@ -25,11 +25,13 @@ public final class KeybindComponent extends Component implements MinecraftAccess
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         Color bgColor = isHovered(mouseX, mouseY) ? ColorConfig.BACKGROUND_HOVER : ColorConfig.BACKGROUND_DARK;
         RenderUtil.drawRect(context.getMatrices(), x, y, x + width, y + height, bgColor);
+        RenderUtil.drawRect(context.getMatrices(), x, y + height - 1, x + width, y + height, ColorConfig.PANEL_BORDER);
 
         String display = setting.isListening()
                 ? setting.getName() + ": Listening..."
                 : setting.getName() + ": " + getKeyName(setting.getKey());
-        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), display, x + 5, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
+        int col = setting.isListening() ? ColorConfig.PRIMARY_ACCENT.getRGB() : ColorConfig.TEXT_WHITE.getRGB();
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), display, x + 6, y + height / 2 - 5, 8, col);
     }
 
     @Override

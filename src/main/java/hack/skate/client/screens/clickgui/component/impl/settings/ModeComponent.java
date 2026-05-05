@@ -23,11 +23,17 @@ public class ModeComponent extends Component implements MinecraftAccess {
     
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-                Color bgColor = isHovered(mouseX, mouseY) ? ColorConfig.BACKGROUND_HOVER : ColorConfig.BACKGROUND_DARK;
+        Color bgColor = isHovered(mouseX, mouseY) ? ColorConfig.BACKGROUND_HOVER : ColorConfig.BACKGROUND_DARK;
         RenderUtil.drawRect(context.getMatrices(), x, y, x + width, y + height, bgColor);
-        
-        String displayValue = setting.getName() + ": " + setting.getValue();
-        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), displayValue, x + 5, y + height / 2 - 5, 9, ColorConfig.TEXT_WHITE.getRGB());
+        RenderUtil.drawRect(context.getMatrices(), x, y + height - 1, x + width, y + height, ColorConfig.PANEL_BORDER);
+
+        String prefix = setting.getName() + ": ";
+        float fs = 8;
+        float tx = x + 6;
+        float ty = y + height / 2 - 5;
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), prefix, tx, ty, fs, ColorConfig.TEXT_MUTED.getRGB());
+        float pw = Skate.fonts.getArial().getWidth(prefix, fs);
+        Skate.fonts.getArial().renderWithShadow(context.getMatrices(), setting.getValue(), tx + pw, ty, fs, ColorConfig.PRIMARY_ACCENT.getRGB());
     }
     
     @Override

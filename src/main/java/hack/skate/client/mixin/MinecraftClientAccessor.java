@@ -11,12 +11,12 @@ public interface MinecraftClientAccessor {
     @Accessor
     Mouse getMouse();
 
-    @Invoker
-    void invokeDoItemUse();
+    @Invoker("doItemUse")
+    void execItemUse();
 
-    @Invoker
-    boolean invokeDoAttack();
+    @Invoker("doAttack")
+    boolean execAttack();
 
     @Accessor(value="itemUseCooldown")
-    void setItemUseCooldown(int var1);
+    void adjustCooldown(int var1);
 }

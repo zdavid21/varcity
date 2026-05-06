@@ -34,7 +34,7 @@ public class HUD extends Feature {
         if (watermark.getValue()) {
             Skate.fonts.getArial().renderWithShadow(
                 event.getMatrixStack(),
-                "S", 
+                "V", 
                 watermarkX.getValue(), 
                 watermarkY.getValue(), 
                 9,
@@ -43,7 +43,7 @@ public class HUD extends Feature {
             
             Skate.fonts.getArial().renderWithShadow(
                 event.getMatrixStack(),
-                "kate", 
+                "arcity", 
                 watermarkX.getValue() + Skate.fonts.getArial().getWidth("S") - 1, 
                 watermarkY.getValue(), 
                 9,

@@ -17,6 +17,7 @@ import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.Box;
@@ -31,6 +32,7 @@ public class Nametags extends Feature {
     private final IntSetting  range         = new IntSetting(EncryptedString.of("Range").toString(),            64, 0, 256);
     private final IntSetting  scale         = new IntSetting(EncryptedString.of("Scale").toString(),            100, 50, 200);
     private final BoolSetting dynamicScaling = new BoolSetting(EncryptedString.of("Dynamic Scaling").toString(), true);
+    private final BoolSetting showNPCs      = new BoolSetting(EncryptedString.of("Show NPCs").toString(),       true);
 
     private final Map<Entity, Pair<Rectangle, Boolean>> entityPositions = new HashMap<>();
     private final Color backgroundColor = ColorConfig.BACKGROUND_DARK;
@@ -47,12 +49,15 @@ public class Nametags extends Feature {
         if (mc.player == null || mc.world == null) return;
 
         RenderTickCounter renderTickCounter = mc.getRenderTickCounter();
-        for (PlayerEntity player : mc.world.getPlayers()) {
-            if (player == null) continue;
+        for (Entity entity : mc.world.getEntities()) {
+            if (!(entity instanceof LivingEntity living)) continue;
+            if (living.isRemoved()) continue;
+            // Skip non-player entities if the setting is off
+            if (!(living instanceof PlayerEntity) && !showNPCs.getValue()) continue;
 
-            Vec3d prevPos = new Vec3d(player.lastRenderX, player.lastRenderY, player.lastRenderZ);
+            Vec3d prevPos = new Vec3d(living.lastRenderX, living.lastRenderY, living.lastRenderZ);
             Vec3d interpolated = prevPos.add(
-                    player.getPos().subtract(prevPos).multiply(renderTickCounter.getTickDelta(false))
+                    living.getPos().subtract(prevPos).multiply(renderTickCounter.getTickDelta(false))
             ).add(0, 0.05f, 0);
 
             Box boundingBox = new Box(
@@ -60,7 +65,7 @@ public class Nametags extends Feature {
                     interpolated.y,
                     interpolated.z,
                     interpolated.x,
-                    interpolated.y + player.getHeight() + (player.isSneaking() ? -0.2 : 0),
+                    interpolated.y + living.getHeight() + (living.isSneaking() ? -0.2 : 0),
                     interpolated.z
             );
 
@@ -114,7 +119,7 @@ public class Nametags extends Feature {
                 }
             }
 
-            entityPositions.put(player, new Pair<>(rectangle, visible));
+            entityPositions.put(living, new Pair<>(rectangle, visible));
         }
     }
 
@@ -135,26 +140,34 @@ public class Nametags extends Feature {
         for (Map.Entry<Entity, Pair<Rectangle, Boolean>> entry : entityPositions.entrySet()) {
             Pair<Rectangle, Boolean> pair = entry.getValue();
             if (!pair.getRight()) continue;
-            
-            PlayerEntity player = (PlayerEntity) entry.getKey();
-            if (player == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON) continue;
-            if (!player.isPartOfGame() || player.isRemoved() || player.isSpectator()) continue;
 
-            float distance = mc.player.distanceTo(player);
+            if (!(entry.getKey() instanceof LivingEntity living)) continue;
+            if (living.isRemoved()) continue;
+
+            // Skip self in first-person
+            if (living == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON) continue;
+
+            // Player-specific checks
+            if (living instanceof PlayerEntity player) {
+                if (!player.isPartOfGame() || player.isSpectator()) continue;
+            }
+
+            float distance = mc.player.distanceTo(living);
             if (distance > range.getValue()) continue;
 
-            renderNameTag(event, player, pair.getLeft(), distance);
+            renderNameTag(event, living, pair.getLeft(), distance);
         }
     }
     
-    private void renderNameTag(EventRender2D event, PlayerEntity player, Rectangle rect, float distance) {
+    private void renderNameTag(EventRender2D event, LivingEntity entity, Rectangle rect, float distance) {
         float currentScale = calculateScale(distance);
         
         float centerX = (float) ((rect.x + rect.z) / 2f);
-        float y = (float) (rect.y - player.getHeight() - 10f * currentScale);
+        float y = (float) (rect.y - entity.getHeight() - 10f * currentScale);
 
+        String name = entity.getName().getString();
         float fontSize = 9 * currentScale;
-        float width = Skate.fonts.getArial().getWidth(player.getName().getString(), fontSize);
+        float width = Skate.fonts.getArial().getWidth(name, fontSize);
         float height = 10 * currentScale;
         float padding = 2 * currentScale;
         
@@ -171,13 +184,13 @@ public class Nametags extends Feature {
         );
         
         if (healthBar.getValue()) {
-            renderHealthBar(event, player, centerX, y, width, height, padding, currentScale);
+            renderHealthBar(event, entity, centerX, y, width, height, padding, currentScale);
         }
         
         Skate.fonts.getArial().renderWithShadow(
                 event.getMatrixStack(),
-                player.getName().getString(),
-                centerX - Skate.fonts.getArial().getWidth(player.getName().getString(), fontSize) / 2,
+                name,
+                centerX - Skate.fonts.getArial().getWidth(name, fontSize) / 2,
                 y - (healthBar.getValue() ? padding : currentScale),
                 fontSize,
                 ColorConfig.TEXT_WHITE.getRGB()
@@ -186,9 +199,9 @@ public class Nametags extends Feature {
         event.getMatrixStack().pop();
     }
     
-    private void renderHealthBar(EventRender2D event, PlayerEntity player, float centerX, float y, 
+    private void renderHealthBar(EventRender2D event, LivingEntity entity, float centerX, float y, 
                                float width, float height, float padding, float currentScale) {
-        float healthPercent = player.getHealth() / player.getMaxHealth();
+        float healthPercent = entity.getHealth() / entity.getMaxHealth();
         float healthWidth = width * healthPercent;
         float healthBarHeight = 2 * currentScale;
         

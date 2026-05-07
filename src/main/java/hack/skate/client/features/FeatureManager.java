@@ -16,6 +16,7 @@ import hack.skate.client.features.impl.player.Nuker;
 import hack.skate.client.features.impl.render.HUD;
 import hack.skate.client.features.impl.render.Nametags;
 import hack.skate.client.features.impl.render.Notifications;
+import hack.skate.client.features.impl.render.RenderTargets;
 
 @Getter
 public class FeatureManager {
@@ -34,6 +35,7 @@ public class FeatureManager {
         features.add(new Nuker());
         features.add(new Marius());
         features.add(new Mariusv2());
+        features.add(new RenderTargets());
 
         features.forEach(Feature::initSettings);
         features.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));

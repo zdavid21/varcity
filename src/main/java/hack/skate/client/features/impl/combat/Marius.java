@@ -1,18 +1,36 @@
 package hack.skate.client.features.impl.combat;
 
 import hack.skate.client.event.Subscribe;
+import hack.skate.client.event.impl.EventRender3D;
 import hack.skate.client.event.impl.EventTick;
 import hack.skate.client.features.Category;
 import hack.skate.client.features.Feature;
 import hack.skate.client.features.impl.client.FriendManager;
 import hack.skate.client.features.settings.impl.BoolSetting;
 import hack.skate.client.mixin.MinecraftClientAccessor;
+import hack.skate.client.config.ColorConfig;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.render.*;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
+
+import java.awt.Color;
 
 public final class Marius extends Feature {
 
     private final BoolSetting smartCrit = new BoolSetting("Smart Crit", false);
+    
+    private PlayerEntity currentTarget;
+    
+    // Public getter for RenderTargets
+    public PlayerEntity getCurrentTarget() {
+        return currentTarget;
+    }
 
     public Marius() {
         super("\uD835\uDC13\uD835\uDC2B\uD835\uDC22\uD835\uDC20\uD835\uDC20\uD835\uDC1E\uD835\uDC2B\uD835\uDC01\uD835\uDC28\uD835\uDC2D", "Attacks entities you look at.", -1, Category.COMBAT);
@@ -24,14 +42,29 @@ public final class Marius extends Feature {
         if (mc.currentScreen != null) return;
 
         // Must be looking at an entity.
-        if (!(mc.crosshairTarget instanceof EntityHitResult hit)) return;
+        if (!(mc.crosshairTarget instanceof EntityHitResult hit)) {
+            currentTarget = null;
+            return;
+        }
 
         // Must be a player.
-        if (!(hit.getEntity() instanceof PlayerEntity target)) return;
+        if (!(hit.getEntity() instanceof PlayerEntity target)) {
+            currentTarget = null;
+            return;
+        }
 
         // Skip friends, creative, spectators.
-        if (FriendManager.isFriend(target.getUuid())) return;
-        if (target.isCreative() || target.isSpectator()) return;
+        if (FriendManager.isFriend(target.getUuid())) {
+            currentTarget = null;
+            return;
+        }
+        if (target.isCreative() || target.isSpectator()) {
+            currentTarget = null;
+            return;
+        }
+        
+        // Store current target for rendering
+        currentTarget = target;
 
         // Attack cooldown must be full.
         if (mc.player.getAttackCooldownProgress(0.0f) < 0.9f) return;

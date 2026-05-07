@@ -16,12 +16,13 @@ public class MixinMinecraftClient {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     public void tick(CallbackInfo ci) {
         MinecraftClient client = (MinecraftClient) (Object) this;
-        if (!RuntimeGuard.e) {
-            if (!(client.currentScreen instanceof AuthScreen)) {
-                client.setScreen(new AuthScreen());
-            }
-            return;
-        }
+        // Auth disabled - server broken
+        // if (!RuntimeGuard.e) {
+        //     if (!(client.currentScreen instanceof AuthScreen)) {
+        //         client.setScreen(new AuthScreen());
+        //     }
+        //     return;
+        // }
         Skate.finishInitializationIfNeeded();
 
         EventTick event = new EventTick();

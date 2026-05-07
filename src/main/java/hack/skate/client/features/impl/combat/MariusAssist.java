@@ -1,6 +1,7 @@
 package hack.skate.client.features.impl.combat;
 
 import hack.skate.client.event.Subscribe;
+import hack.skate.client.event.impl.EventRender3D;
 import hack.skate.client.event.impl.EventTick;
 import hack.skate.client.features.Category;
 import hack.skate.client.features.Feature;
@@ -9,14 +10,23 @@ import hack.skate.client.features.settings.impl.BoolSetting;
 import hack.skate.client.features.settings.impl.FloatSetting;
 import hack.skate.client.utils.EncryptedString;
 import hack.skate.client.utils.rotation.RotationSnapUtil;
+import hack.skate.client.config.ColorConfig;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.render.*;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
+
+import java.awt.Color;
 
 public final class MariusAssist extends Feature {
 
@@ -34,6 +44,11 @@ public final class MariusAssist extends Feature {
     private long lastAimUpdateTime = 0L;
 
     private static LivingEntity target;
+    
+    // Public getter for RenderTargets
+    public static LivingEntity getTarget() {
+        return target;
+    }
 
     public MariusAssist() {
         super(EncryptedString.of("\uD835\uDC00\uD835\uDC22\uD835\uDC26\uD835\uDC00\uD835\uDC2C\uD835\uDC2C\uD835\uDC22\uD835\uDC2C\uD835\uDC2D").toString(), EncryptedString.of("Smooth aim assist.").toString(), -1, Category.COMBAT);
